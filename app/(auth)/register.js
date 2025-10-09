@@ -6,7 +6,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   Alert,
-  KeyBoardAvoidinfView,
+  KeyBoardAvoidinView,
   Platform,
   ActivityIndicator,
   ScrollView,
@@ -14,7 +14,7 @@ import {
 import { useAuth } from "../../contexts/AuthContext";
 import { useRouter } from "expo-router";
 
-export default function RegisterScreen() {
+export default function LoginScreen() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -30,16 +30,15 @@ export default function RegisterScreen() {
     }
 
     if (password.length < 6) {
-      Alert.alert("Erro", "A senha deve ter pelo menos 6 caracteres.");
+      Alert.alert("Erro", "A senha deve ter no mínimo 6 caracteres.");
       return;
     }
 
     if (password !== confirmPassword) {
       Alert.alert("Erro", "As senhas não coincidem.");
-      return;
     }
 
-    //Validação básica de email
+    //Valiação básia de email
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
       Alert.alert("Erro", "Email inválido.");
@@ -48,98 +47,159 @@ export default function RegisterScreen() {
 
     setLoading(true);
     try {
-        const result = await signIn(name, email, password);
-
-        if (result.success) {
-            Alert.alert("Sucesso", "Conta criada com sucesso!"); [
-                { text: "OK" }
-            ]);
-//O AuthContext irá gerenciar o estado de autenticação
-        } else {
-            Alert.alert("Erro", result.message || "Falha ao criar conta.");
-        }
+      const result = await signIn(name, email, password);
+      if (!result.success) {
+        Alert.alert("Sucesso", "Conta Criada com sucesso!", [{ text: "Ok" }]);
+      } else {
+        Alert.alert("Erro", result.message || "Falha ao criar conta.");
+      }
     } catch (error) {
-        Alert.alert("Erro", "Falha ao criar conta.");
+      Alert.alert("Erro", "Falha ao criar conta");
     } finally {
-        setLoading(false);
+      setLoading(false);
     }
-
-};
+  };
 
   return (
-    <KeyBoardAvoidinfView
+    <KeyBoardAvoidinView
       style={styles.container}
-      behavior={Platform.OS === "ios" ? "padding" : height}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
-        <ScrollView 
-        contentContainerStyle={styles.ScrollContent}
+      <ScrollView
+        contentContainerStyle={styles.scrollContainer}
         keyboardShouldPersistTaps="handled"
-        >
-      <View style={styles.content}>
-        <Text style={styles.emoji}>📝</Text>
-        <Text style={styles.title}>Crie conta</Text>
-        <Text style={styles.subtitle}>Preencha os dados abaixo</Text>
+      >
+        <View>
+          <Text style={styles.emoji}>✨</Text>
+          <Text style={styles.title}>Criar Conta</Text>
+          <Text style={styles.subtitle}>Preencha os dados abaixo</Text>
 
-        <TextInput
-          style={styles.input}
-          placeholder="Nome completo"
-          value={name}
-          onChangeText={setName}
-          autoCapitalize="words"
-          editable={!loading}
-        />
+          <TextInput
+            style={styles.input}
+            placeholder="Nome Completo"
+            value={name}
+            onChangeText={setName}
+            autoCapitalize="words"
+            editable={!loading}
+          />
 
-        <TextInput
-          style={styles.input}
-          placeholder="Email"
+          <TextInput
+            style={styles.input}
+            placeholder="Email"
             value={email}
             onChangeText={setEmail}
             keyboardType="email-address"
             autoCapitalize="none"
             autoCorrect={false}
             editable={!loading}
-        />
-
-        <TextInput
-          style={styles.input}
-          placeholder="Senha (mínimo 6 caracteres)"
+          />
+          <TextInput
+            style={styles.input}
+            placeholder="Senha"
             value={password}
             onChangeText={setPassword}
             secureTextEntry
             autoCapitalize="none"
             editable={!loading}
-        />
+          />
 
-        <TextInput
-          style={styles.input}
-          placeholder="Confirmar senha"
+          <TextInput
+            style={styles.input}
+            placeholder="Confirmar Senha"
             value={confirmPassword}
             onChangeText={setConfirmPassword}
             secureTextEntry
             autoCapitalize="none"
             editable={!loading}
-        />
-        <TouchableOpacity
-          style={[styles.button, loading && styles.buttonDisabled]}
-          onPress={handleRegister}
-            disabled={loading}
-        >
-          {loading ? (
-            <ActivityIndicator color="#fff" />
-            ) : (
-            <Text style={styles.buttonText}>Cadastrar</Text>
-            )}
-        </TouchableOpacity>
+          />
 
-        <TouchableOpacity
-        style={styles.backButton}
-        onPress={() => router.back()}
-        disabled={loading}
-        >
-            <Text style={styles.backText}>Voltar para login</Text>
-        </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.button, loading && styles.buttonDisabled]}
+            onPress={handleRegister}
+            disabled={loading}
+          >
+            {loading ? (
+              <ActivityIndicator color="#FFF" />
+            ) : (
+              <Text style={styles.buttonText}>Cadastrar</Text>
+            )}
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            styles={styles.backButton}
+            onPress={() => router.back()}
+            disabled={loading}
+          >
+            <Text styles={styles.backButtonText}>Voltar para Login</Text>
+          </TouchableOpacity>
         </View>
-        </ScrollView>
-    </KeyBoardAvoidinfView>
-    );
+      </ScrollView>
+    </KeyBoardAvoidinView>
+  );
 }
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: "#f0f0f0",
+  },
+  scrollContainer: {
+    flexGrow: 1,
+  },
+  container: {
+    flex: 1,
+    justifyContent: "center", 
+  },
+  emoji: {
+    fontSize: 60,
+    textAlign: "center",
+    marginBottom: 20,
+  },
+  title: {
+    fontSize: 32,
+    fontWeight: "bold",
+    textAlign: "center",
+    marginBottom: 8,
+  },
+  subtitle: {
+    fontSize: 16,
+    color: "#666",
+    marginBottom: 40,
+    textAlign: "center",
+  },
+  input: {
+    backgroundColor: "#fff",
+    borderRadius: 8,
+    padding: 15,
+    marginBottom: 15,
+    fontSize: 16,
+    borderWidth: 1,
+    borderColor: "#ddd",
+  },
+  button: {
+    backgroundColor: "#007bff",
+    borderRadius: 8,
+    padding: 15,
+    alignItems: "center",
+    marginTop: 10,
+    minHeight: 50,
+    justifyContent: "center",
+  },
+  buttonDisabled: {
+    opacity: 0.6,
+  },
+  buttonText: {
+    color: "#fff",
+    fontSize: 18,
+    fontWeight: "bold",
+  },
+  backButton: {
+    marginTop: 20,
+    alignItems: "center",
+    padding: 10,
+  },
+  backText: {
+    color: "#007bff",
+    fontSize: 16,
+    fontWeight: "bold",
+  }
+})
